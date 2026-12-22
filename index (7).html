@@ -1,0 +1,749 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Raphael Rodrigues — Arquiteto de software</title>
+<meta name="description" content="Portfólio de Raphael Rodrigues, arquiteto de software, desenvolvedor e especialista em inteligência artificial.">
+<meta name="color-scheme" content="light dark">
+<style>
+/* ---------- Tokens ---------- */
+:root {
+  --bg: #ffffff;
+  --surface: #f5f5f7;
+  --surface-2: #e8e8ed;
+  --text: #1d1d1f;
+  --text-2: #6e6e73;
+  --border: rgba(0, 0, 0, .1);
+  --accent: #0066cc;
+  --accent-hover: #0055ad;
+  --on-accent: #ffffff;
+  --nav-bg: rgba(255, 255, 255, .72);
+  --shadow: 0 1px 2px rgba(0, 0, 0, .04), 0 12px 32px -12px rgba(20, 30, 60, .16);
+
+  --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s5: 24px;
+  --s6: 32px; --s7: 48px; --s8: 64px; --s9: 96px; --s10: 144px;
+
+  --r-card: 28px;
+  --card-pad: 12px;
+  --r-inner: calc(var(--r-card) - var(--card-pad));
+  --r-pill: 999px;
+
+  --ease: cubic-bezier(.23, 1, .32, 1);
+  --font: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Helvetica Neue", "Segoe UI", Roboto, Arial, sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #000000;
+    --surface: #161617;
+    --surface-2: #2a2a2d;
+    --text: #f5f5f7;
+    --text-2: #a1a1a6;
+    --border: rgba(255, 255, 255, .14);
+    --accent: #2997ff;
+    --accent-hover: #5aafff;
+    --on-accent: #00172e;
+    --nav-bg: rgba(0, 0, 0, .7);
+    --shadow: 0 0 0 1px rgba(255, 255, 255, .06);
+  }
+}
+
+/* ---------- Base ---------- */
+*, *::before, *::after { box-sizing: border-box; }
+html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font);
+  font-size: 17px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+h1, h2, h3, p, ul, dl, dd { margin: 0; }
+ul { padding: 0; list-style: none; }
+a { color: var(--accent); text-decoration: none; }
+a:hover { text-decoration: underline; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 6px; }
+.wrap { width: min(1120px, 100% - 2 * var(--s5)); margin-inline: auto; }
+section { padding-block: var(--s9); scroll-margin-top: 56px; }
+.skip {
+  position: absolute; left: var(--s4); top: -100px; z-index: 20;
+  background: var(--text); color: var(--bg); padding: var(--s3) var(--s4); border-radius: var(--s3);
+}
+.skip:focus { top: var(--s4); }
+
+.eyebrow { font-size: 14px; font-weight: 600; color: var(--text-2); letter-spacing: .01em; }
+.h2 {
+  font-size: clamp(2rem, 5vw, 3.5rem); line-height: 1.07; font-weight: 600;
+  letter-spacing: -.025em; text-wrap: balance; margin-top: var(--s2);
+}
+.lead { font-size: clamp(1.125rem, 2vw, 1.375rem); line-height: 1.4; color: var(--text-2); max-width: 34em; text-wrap: pretty; }
+.pending { color: var(--text-2); font-style: italic; }
+
+/* ---------- Nav ---------- */
+.nav {
+  position: sticky; top: 0; z-index: 10;
+  background: var(--nav-bg);
+  -webkit-backdrop-filter: saturate(180%) blur(20px); backdrop-filter: saturate(180%) blur(20px);
+  border-bottom: 1px solid var(--border);
+  padding-top: env(safe-area-inset-top);
+}
+.nav .wrap { display: flex; align-items: center; justify-content: space-between; gap: var(--s4); height: 56px; }
+.progress {
+  position: absolute; left: 0; right: 0; bottom: -1px; height: 2px;
+  background: var(--text); transform: scaleX(0); transform-origin: left;
+}
+.brand { font-weight: 600; color: var(--text); letter-spacing: -.01em; }
+.nav-links { display: flex; gap: var(--s6); font-size: 14px; }
+.nav-links a { color: var(--text); opacity: .8; padding-block: var(--s3); }
+.nav-links a:hover { opacity: 1; text-decoration: none; }
+
+.lang {
+  position: relative; display: grid; grid-template-columns: repeat(3, 44px);
+  padding: 2px; background: var(--surface-2); border-radius: var(--r-pill);
+}
+.lang::before {
+  content: ""; position: absolute; top: 2px; left: 2px; width: 44px; height: calc(100% - 4px);
+  background: var(--bg); border-radius: var(--r-pill);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, .14);
+  transform: translateX(calc(var(--i, 0) * 44px));
+  transition: transform .28s var(--ease);
+}
+.lang button {
+  position: relative; height: 32px; border: 0; background: none; cursor: pointer;
+  font: 600 12px/1 var(--font); letter-spacing: .04em; color: var(--text-2);
+  border-radius: var(--r-pill); transition: color .2s;
+}
+.lang button[aria-pressed="true"] { color: var(--text); }
+@media (pointer: coarse) { .lang button { height: 40px; } }
+
+/* ---------- Hero ---------- */
+.hero { padding-block: clamp(var(--s9), 16vh, var(--s10)) var(--s9); }
+.hero h1 {
+  font-size: clamp(2.75rem, 9vw, 6rem); line-height: 1.02; font-weight: 600;
+  letter-spacing: -.035em; text-wrap: balance; margin-block: var(--s4) var(--s5);
+}
+.actions { display: flex; flex-wrap: wrap; gap: var(--s3); margin-top: var(--s6); }
+.btn {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-height: 48px; padding: 0 var(--s5); border-radius: var(--r-pill);
+  font-size: 17px; font-weight: 500; border: 1px solid transparent;
+  transition: background-color .2s, transform .15s var(--ease);
+}
+.btn:hover { text-decoration: none; }
+.btn:active { transform: scale(.97); }
+.btn-primary { background: var(--accent); color: var(--on-accent); }
+.btn-primary:hover { background: var(--accent-hover); }
+.btn-ghost { color: var(--accent); border-color: var(--accent); }
+.btn-ghost:hover { background: color-mix(in srgb, var(--accent) 10%, transparent); }
+
+.facts {
+  display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--s5);
+  margin-top: var(--s9); padding-top: var(--s6); border-top: 1px solid var(--border);
+}
+.facts dt { font-size: 14px; color: var(--text-2); }
+.facts dd { font-size: clamp(1.75rem, 4vw, 2.5rem); font-weight: 600; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+.facts > div { display: flex; flex-direction: column-reverse; }
+
+/* ---------- Projects ---------- */
+.work { background: var(--surface); }
+.work-head { margin-bottom: var(--s7); }
+.work-head .lead { margin-top: var(--s4); }
+.grid { display: grid; grid-template-columns: repeat(12, 1fr); gap: var(--s4); }
+.cell { grid-column: span 4; display: grid; }
+.cell:nth-child(1), .cell:nth-child(7) { grid-column: span 7; }
+.cell:nth-child(2), .cell:nth-child(6) { grid-column: span 5; }
+.cell:nth-child(8) { grid-column: span 12; }
+.card {
+  min-width: 0; display: flex; flex-direction: column;
+  background: var(--bg); border-radius: var(--r-card); padding: var(--card-pad);
+  box-shadow: var(--shadow);
+  transition: box-shadow .3s ease;
+}
+.cell:nth-child(8) .card { flex-direction: row; }
+.cell:nth-child(8) .media { flex: 0 0 42%; aspect-ratio: auto; min-height: 240px; }
+@media (hover: hover) and (pointer: fine) {
+  .card:hover { box-shadow: 0 2px 4px rgba(0, 0, 0, .05), 0 28px 56px -20px rgba(20, 30, 60, .3); }
+}
+
+
+.media {
+  flex-shrink: 0;
+  aspect-ratio: 16 / 10; border-radius: var(--r-inner); overflow: hidden;
+  background: linear-gradient(160deg, var(--surface), var(--surface-2));
+  display: grid; place-items: center;
+}
+.media img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.media svg {
+  width: clamp(56px, 22%, 88px); height: auto; fill: none; stroke: var(--text-2);
+  stroke-width: 1.1; stroke-linecap: round; stroke-linejoin: round; opacity: .75;
+}
+.media span {
+  font-size: clamp(3rem, 8vw, 5.5rem); font-weight: 600; letter-spacing: -.04em;
+  color: var(--text); opacity: .14; font-variant-numeric: tabular-nums;
+}
+.body { padding: var(--s5) var(--s3) var(--s3); display: flex; flex-direction: column; gap: var(--s3); flex: 1 1 auto; min-width: 0; }
+.body h3 { font-size: 1.375rem; line-height: 1.2; font-weight: 600; letter-spacing: -.015em; overflow-wrap: anywhere; }
+.body p { font-size: 15px; color: var(--text-2); max-width: 60ch; }
+.result { color: var(--text) !important; font-weight: 500; }
+.result.pending { color: var(--text-2) !important; font-weight: 400; }
+.result { font-size: 1.0625rem !important; line-height: 1.35; letter-spacing: -.01em; }
+.role { padding-top: var(--s3); border-top: 1px solid var(--border); margin-top: auto; }
+.role span { color: var(--text); font-weight: 600; }
+.tags { display: flex; flex-wrap: wrap; gap: var(--s2); }
+.tags li { font-size: 12px; font-weight: 600; padding: var(--s1) var(--s3); border-radius: var(--r-pill); background: color-mix(in srgb, var(--accent) 12%, transparent); color: var(--accent); }
+.more { margin-top: auto; padding-top: var(--s2); font-size: 15px; min-height: 44px; display: inline-flex; align-items: center; align-self: flex-start; }
+.more::after { content: "›"; margin-left: var(--s1); transition: transform .2s var(--ease); }
+.more:hover::after { transform: translateX(3px); }
+
+/* ---------- About ---------- */
+.about .wrap { display: grid; grid-template-columns: 5fr 7fr; gap: var(--s8); align-items: start; }
+.about-text { display: grid; gap: var(--s5); font-size: 1.1875rem; line-height: 1.5; max-width: 34em; }
+.spec { margin-top: var(--s6); border-top: 1px solid var(--border); }
+.spec > div { display: grid; grid-template-columns: 9em 1fr; gap: var(--s4); padding-block: var(--s4); border-bottom: 1px solid var(--border); font-size: 15px; }
+.spec dt { color: var(--text-2); }
+
+/* ---------- Contact ---------- */
+.contact { background: var(--surface); text-align: center; }
+.contact .lead { margin: var(--s4) auto 0; }
+.contact .actions { justify-content: center; }
+.contact-info { margin-top: var(--s5); font-size: 15px; color: var(--text-2); display: flex; flex-wrap: wrap; gap: var(--s2) var(--s5); justify-content: center; }
+footer { padding-block: var(--s6); font-size: 12px; color: var(--text-2); }
+
+/* ---------- Statement ---------- */
+.statement { padding-block: var(--s10); }
+.statement p {
+  font-size: clamp(1.875rem, 5.2vw, 4rem); line-height: 1.12; font-weight: 600;
+  letter-spacing: -.028em; max-width: 18em; text-wrap: balance;
+}
+.statement .w > span { transition: opacity .2s linear; }
+
+/* ---------- Motion ----------
+   Hero (uma vez por visita): título = protagonista, sobe palavra a palavra por máscara;
+   subtítulo, botões e números seguem com deslocamento menor; rótulo só aparece.
+   Rolagem: frase-manifesto acende 1:1 com o scroll; cards entram em onda por linha. */
+.w { display: inline-block; overflow: hidden; vertical-align: top; padding-block: .12em; margin-block: -.12em; }
+.w > span { display: inline-block; }
+.hero-top { transform-origin: 50% 30%; }
+
+.js .split .w > span { transition: transform .9s var(--ease); transition-delay: calc(var(--d, 0) * 1ms); }
+.js .split:not(.in) .w > span { transform: translateY(115%); }
+
+.js .reveal {
+  transition: opacity .8s var(--ease), transform .9s var(--ease);
+  transition-delay: calc(var(--d, 0) * 1ms);
+}
+.js .reveal:not(.in) { opacity: 0; transform: translateY(var(--rise, 20px)); }
+.js .fade:not(.in) { transform: none; }
+.js .cell.reveal:not(.in) { transform: translateY(36px) scale(.96); }
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .js .reveal, .js .split .w > span { transition: opacity .2s ease; transition-delay: 0s; }
+  .js .reveal:not(.in), .js .cell.reveal:not(.in) { transform: none; }
+  .js .split:not(.in) .w > span { transform: none; }
+  .btn, .more::after, .lang::before { transition: none; }
+}
+
+/* ---------- Responsive ---------- */
+@media (max-width: 900px) {
+  .cell, .cell:nth-child(n) { grid-column: span 6; }
+  .cell:nth-child(8) { grid-column: span 12; }
+  .about .wrap { grid-template-columns: 1fr; gap: var(--s6); }
+}
+@media (max-width: 640px) {
+  section { padding-block: var(--s8); }
+  .nav-links { display: none; }
+  .cell, .cell:nth-child(n) { grid-column: span 12; }
+  .cell:nth-child(8) .card { flex-direction: column; }
+  .cell:nth-child(8) .media { flex: none; aspect-ratio: 16 / 10; min-height: 0; }
+  .facts { gap: var(--s4); margin-top: var(--s8); }
+  .btn { flex: 1 1 auto; }
+  .spec > div { grid-template-columns: 1fr; gap: var(--s1); }
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#main" data-i18n="skip">Pular para o conteúdo</a>
+
+<header class="nav">
+  <div class="wrap">
+    <a class="brand" href="#top" id="brand">Raphael Rodrigues</a>
+    <nav class="nav-links" aria-label="Principal">
+      <a href="#projetos" data-i18n="navWork">Projetos</a>
+      <a href="#sobre" data-i18n="navAbout">Sobre</a>
+      <a href="#contato" data-i18n="navContact">Contato</a>
+    </nav>
+    <div class="lang" role="group" aria-label="Idioma / Language / Idioma">
+      <button type="button" data-lang="pt" aria-pressed="true" aria-label="Português">PT</button>
+      <button type="button" data-lang="en" aria-pressed="false" aria-label="English">EN</button>
+      <button type="button" data-lang="es" aria-pressed="false" aria-label="Español">ES</button>
+    </div>
+  </div>
+  <div class="progress" id="progress" aria-hidden="true"></div>
+</header>
+
+<main id="main">
+  <section class="hero" id="top">
+    <div class="wrap">
+      <div class="hero-top" id="hero-top">
+        <h1 class="split" data-i18n="heroTitle" data-split></h1>
+        <p class="lead reveal" style="--d:260;--rise:14px" data-i18n="heroLead"></p>
+        <div class="actions reveal" style="--d:340;--rise:10px">
+          <a class="btn btn-primary" href="#projetos" data-i18n="ctaWork"></a>
+          <a class="btn btn-ghost" href="#contato" data-i18n="ctaContact"></a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="statement" aria-label="Resumo">
+    <div class="wrap"><p id="statement" data-i18n="statement" data-split></p></div>
+  </section>
+
+  <section class="work" id="projetos">
+    <div class="wrap">
+      <div class="work-head">
+        <p class="eyebrow" data-i18n="workEyebrow"></p>
+        <h2 class="h2 split" data-i18n="workTitle" data-split></h2>
+        <p class="lead reveal" style="--d:200;--rise:14px" data-i18n="workLead"></p>
+      </div>
+      <div class="grid" id="grid"></div>
+    </div>
+  </section>
+
+  <section class="about" id="sobre">
+    <div class="wrap">
+      <div>
+        <p class="eyebrow" data-i18n="aboutEyebrow"></p>
+        <h2 class="h2 split" data-i18n="aboutTitle" data-split></h2>
+      </div>
+      <div class="reveal" style="--d:150">
+        <div class="about-text" id="about-text"></div>
+        <dl class="spec" id="spec"></dl>
+      </div>
+    </div>
+  </section>
+
+  <section class="contact" id="contato">
+    <div class="wrap">
+      <p class="eyebrow" data-i18n="contactEyebrow"></p>
+      <h2 class="h2 split" data-i18n="contactTitle" data-split></h2>
+      <div class="reveal" style="--d:200;--rise:14px">
+        <p class="lead" data-i18n="contactLead"></p>
+        <div class="actions" id="contact-actions"></div>
+        <p class="contact-info" id="contact-info"></p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer><div class="wrap"><span id="foot"></span></div></footer>
+
+<script>
+/* =====================================================================
+   CONTEÚDO — edite só este bloco.
+   Campo vazio ("") aparece na página como "pendente", em itálico.
+   ===================================================================== */
+const PROFILE = {
+  name: "Raphael Rodrigues",
+  email: "raphael.rod.ribeiro@gmail.com",
+  whatsapp: "5531997660108",        // só dígitos com DDI
+  whatsappLabel: "+55 31 99766-0108",
+  stack: "C# e .NET no back-end, Python em IA e dados, JavaScript no front-end",
+  stackI18n: { en: "C# and .NET on the back end, Python for AI and data, JavaScript on the front end", es: "C# y .NET en el back-end, Python en IA y datos, JavaScript en el front-end" },
+  location: "Belo Horizonte, Brasil",         // cidade/país; vazio = linha não aparece
+  about: {
+    pt: [
+      "Sou desenvolvedor full stack sênior e gosto de gente tanto quanto de código. Construo boas relações com equipes, clientes e parceiros, e isso aparece no resultado dos projetos.",
+      "Trabalho com os processos mais atuais de engenharia de software, com IA aplicada ao desenvolvimento.",
+      "Sou extremamente curioso e minha cabeça não para de produzir ideias. Gosto de resolver problemas em qualquer área: quanto mais complicado o problema, mais ele me atrai."
+    ],
+    en: [
+      "I'm a senior full stack developer who enjoys people as much as code. I build good relationships with teams, clients and partners, and it shows in how projects turn out.",
+      "I work with the most current software engineering practices, with AI applied to development.",
+      "I'm extremely curious and my mind never stops producing ideas. I like solving problems in any field: the harder the problem, the more it draws me in."
+    ],
+    es: [
+      "Soy desarrollador full stack sénior y disfruto de las personas tanto como del código. Construyo buenas relaciones con equipos, clientes y socios, y eso se nota en el resultado de los proyectos.",
+      "Trabajo con los procesos más actuales de ingeniería de software, con IA aplicada al desarrollo.",
+      "Soy extremadamente curioso y mi cabeza no deja de producir ideas. Me gusta resolver problemas en cualquier área: cuanto más complicado el problema, más me atrae."
+    ]
+  }
+};
+
+// Cada projeto: name, org (empresa), image/link opcionais e, por idioma:
+// tag (status), desc (o que é), result (número/resultado), role (seu papel).
+const PROJECTS = [
+  {
+    name: "SCP", org: "Supply Brain", link: "", image: "", icon: "chart",
+    pt: { desc: "O Supply Brain Planning, plataforma de planejamento da cadeia de suprimentos. Usa IA para otimizar S&OP e S&OE, prever demanda e definir políticas de estoque, com integração a sistemas como o SAP.",
+          result: "Previsão de demanda 70% melhor, 30% menos estoque e 20% menos faltas de produto.",
+          role: "Desenvolvedor. Implementei novas funcionalidades e evoluí o sistema." },
+    en: { desc: "Supply Brain Planning, a supply chain planning platform. It uses AI to optimize S&OP and S&OE, forecast demand and set inventory policies, integrating with systems such as SAP.",
+          result: "70% better demand forecasting, 30% less inventory and 20% fewer stockouts.",
+          role: "Developer. I shipped new features and evolved the system." },
+    es: { desc: "Supply Brain Planning, plataforma de planificación de la cadena de suministro. Usa IA para optimizar S&OP y S&OE, prever la demanda y definir políticas de inventario, con integración a sistemas como SAP.",
+          result: "Previsión de demanda 70% mejor, 30% menos inventario y 20% menos quiebres de stock.",
+          role: "Desarrollador. Implementé nuevas funcionalidades y evolucioné el sistema." }
+  },
+  {
+    name: "Procurement", org: "Supply Brain", link: "", image: "", icon: "cart",
+    pt: { desc: "O Supply Brain Procurement automatiza cotações, negociações e a seleção de fornecedores com IA, tirando o trabalho manual da equipe de compras e acelerando cada decisão.",
+          result: "Até 33% menos custo de aquisição, 70% menos tempo em negociações e 200% mais produtividade.",
+          role: "Desenvolvedor. Implementei novas funcionalidades e evoluí o sistema." },
+    en: { desc: "Supply Brain Procurement automates quotations, negotiations and supplier selection with AI, taking manual work off the purchasing team and speeding up every decision.",
+          result: "Up to 33% lower acquisition cost, 70% less time in negotiations and 200% more productivity.",
+          role: "Developer. I shipped new features and evolved the system." },
+    es: { desc: "Supply Brain Procurement automatiza cotizaciones, negociaciones y la selección de proveedores con IA, quitando trabajo manual al equipo de compras y acelerando cada decisión.",
+          result: "Hasta 33% menos costo de adquisición, 70% menos tiempo en negociaciones y 200% más productividad.",
+          role: "Desarrollador. Implementé nuevas funcionalidades y evolucioné el sistema." }
+  },
+  {
+    name: "Seller", org: "Supply Brain", link: "", image: "", icon: "tag",
+    pt: { desc: "O Supply Brain Seller conecta fornecedores a compradores. Algoritmos de IA recomendam oportunidades de venda, dão mais visibilidade aos produtos do fornecedor e agilizam as respostas às cotações.",
+          role: "Desenvolvedor. Implementei funcionalidades e evoluí a plataforma." },
+    en: { desc: "Supply Brain Seller connects suppliers to buyers. AI algorithms recommend sales opportunities, give the supplier's products more visibility and speed up responses to quotations.",
+          role: "Developer. I built features and evolved the platform." },
+    es: { desc: "Supply Brain Seller conecta proveedores con compradores. Algoritmos de IA recomiendan oportunidades de venta, dan más visibilidad a los productos del proveedor y agilizan las respuestas a las cotizaciones.",
+          role: "Desarrollador. Implementé funcionalidades y evolucioné la plataforma." }
+  },
+  {
+    name: "Expertise IA", org: "Expertise Pesquisas", link: "", image: "", icon: "spark",
+    pt: { desc: "A central de IA da Expertise Pesquisas: todas as ferramentas internas em um só lugar, criadas para eliminar gargalos. Pagamentos em massa em 2 cliques, transcrição automática de entrevistas, classificação multilabel de transcrições, pós-processamento massivo de dados, monitoramento de sistemas e muito mais.",
+          result: "Mais de 100 horas de trabalho eliminadas por projeto e 95% de redução de custos em vários processos.",
+          role: "Arquiteto de software, desenvolvedor principal e líder do projeto." },
+    en: { desc: "Expertise Pesquisas' AI hub: every internal tool in one place, built to remove bottlenecks. Bulk payments in 2 clicks, automatic interview transcription, multi-label classification of transcripts, large-scale data post-processing, system monitoring and much more.",
+          result: "Over 100 hours of work eliminated per project and a 95% cost reduction across several processes.",
+          role: "Software architect, lead developer and project lead." },
+    es: { desc: "El centro de IA de Expertise Pesquisas: todas las herramientas internas en un solo lugar, creadas para eliminar cuellos de botella. Pagos masivos en 2 clics, transcripción automática de entrevistas, clasificación multietiqueta de transcripciones, posprocesamiento masivo de datos, monitoreo de sistemas y mucho más.",
+          result: "Más de 100 horas de trabajo eliminadas por proyecto y 95% de reducción de costos en varios procesos.",
+          role: "Arquitecto de software, desarrollador principal y líder del proyecto." }
+  },
+  {
+    name: "Avalia", org: { pt: "Projeto próprio", en: "Own project", es: "Proyecto propio" }, link: "", image: "", icon: "book",
+    pt: { desc: "Avaliação inteligente de alfabetização com IA, para escolas e empresas que alfabetizam pelo método fônico. Na leitura, mede tempo, prosódia, pontuação e completude das palavras e do texto, além da interpretação em 4 níveis. Na escrita, avalia traçado e ortografia.",
+          result: "80% mais produtividade para os professores no processo de avaliação.",
+          role: "Arquiteto de software, líder técnico e especialista em IA." },
+    en: { desc: "Intelligent, AI-powered literacy assessment for schools and literacy companies that teach with the phonics method. For reading, it measures time, prosody, punctuation and completeness of words and text, plus comprehension on 4 levels. For writing, it evaluates handwriting and spelling.",
+          result: "80% higher teacher productivity in the assessment process.",
+          role: "Software architect, tech lead and AI specialist." },
+    es: { desc: "Evaluación inteligente de alfabetización con IA, para escuelas y empresas que alfabetizan con el método fónico. En la lectura mide tiempo, prosodia, puntuación y completitud de las palabras y del texto, además de la comprensión en 4 niveles. En la escritura evalúa el trazo y la ortografía.",
+          result: "80% más productividad para los docentes en el proceso de evaluación.",
+          role: "Arquitecto de software, líder técnico y especialista en IA." }
+  },
+  {
+    name: "EXPIA", org: "Expertise Pesquisas", link: "", image: "", icon: "search",
+    pt: { desc: "Inteligência competitiva sobre contratos públicos. O EXPIA varre as fontes públicas, classifica e filtra os contratos pela área de interesse e entrega tudo em uma plataforma clara e objetiva, pronta para gerar insights.",
+          result: "Mais de 3 mil municípios mapeados em todo o Brasil.",
+          role: "Arquiteto de software e desenvolvedor principal da plataforma." },
+    en: { desc: "Competitive intelligence on public contracts. EXPIA scans public sources, classifies and filters contracts by area of interest, and delivers everything in a clear, objective platform built for insight.",
+          result: "More than 3,000 municipalities mapped across Brazil.",
+          role: "Software architect and lead developer of the platform." },
+    es: { desc: "Inteligencia competitiva sobre contratos públicos. EXPIA rastrea las fuentes públicas, clasifica y filtra los contratos por área de interés y lo entrega todo en una plataforma clara y objetiva, lista para generar insights.",
+          result: "Más de 3 mil municipios mapeados en todo Brasil.",
+          role: "Arquitecto de software y desarrollador principal de la plataforma." }
+  },
+  {
+    name: { pt: "Rastreamento Veicular White-label", en: "White-label Vehicle Tracking", es: "Rastreo Vehicular White-label" },
+    org: { pt: "Projeto próprio", en: "Own project", es: "Proyecto propio" }, link: "", image: "", icon: "pin",
+    pt: { tag: "Em desenvolvimento",
+          desc: "Plataforma proprietária e white-label de rastreamento por GPS e monitoramento em tempo real, feita para seguradoras, centrais 24h e operações de proteção veicular. Recebe telemetria de rastreadores 4G/2G reais e reúne backend de negócio modular, painel web para a central de monitoramento e aplicativo para o cliente final.",
+          role: "Projetista principal do produto, arquiteto de software e desenvolvedor principal da equipe." },
+    en: { tag: "In development",
+          desc: "A proprietary, white-label GPS tracking and real-time monitoring platform built for insurers, 24/7 monitoring centers and vehicle protection operations. It ingests telemetry from real 4G/2G trackers and brings together a modular business backend, a web dashboard for the monitoring center and a mobile app for the end customer.",
+          role: "Lead product designer, software architect and lead developer of the team." },
+    es: { tag: "En desarrollo",
+          desc: "Plataforma propia y white-label de rastreo por GPS y monitoreo en tiempo real, pensada para aseguradoras, centrales 24 h y operaciones de protección vehicular. Recibe telemetría de rastreadores 4G/2G reales y reúne un backend de negocio modular, un panel web para la central de monitoreo y una app para el cliente final.",
+          role: "Diseñador principal del producto, arquitecto de software y desarrollador principal del equipo." }
+  },
+  {
+    name: "New Survey", org: "Expertise Pesquisas", link: "", image: "", icon: "clipboard",
+    pt: { tag: "Em desenvolvimento",
+          desc: "O novo sistema central da Expertise Pesquisas de Mercado, o núcleo onde todo o ecossistema da empresa se conecta. Reconstruído do zero para substituir um legado em PHP, com arquitetura moderna, robusta e escalável e integração nativa com protocolos atuais de comunicação entre sistemas e de IA. Inclui painéis de monitoria, controle, pós-codificação, gestão e coleta.",
+          result: "Centenas de usuários, milhares de pesquisas CATI, de campo e autoaplicáveis, e 28 painéis de relatórios.",
+          role: "Arquiteto, líder do projeto e da equipe e desenvolvedor principal." },
+    en: { tag: "In development",
+          desc: "The new core system of Expertise Pesquisas de Mercado, the hub where the company's whole ecosystem connects. Rebuilt from scratch to replace a legacy PHP codebase, with a modern, robust and scalable architecture and native integration with current system-to-system and AI protocols. Includes monitoring, control, post-coding, management and data collection dashboards.",
+          result: "Hundreds of users, thousands of CATI, field and self-administered surveys, and 28 reporting dashboards.",
+          role: "Architect, project and team lead, and lead developer." },
+    es: { tag: "En desarrollo",
+          desc: "El nuevo sistema central de Expertise Pesquisas de Mercado, el núcleo donde se conecta todo el ecosistema de la empresa. Reconstruido desde cero para reemplazar un legado en PHP, con arquitectura moderna, robusta y escalable e integración nativa con los protocolos actuales de comunicación entre sistemas y de IA. Incluye paneles de monitoreo, control, poscodificación, gestión y recolección.",
+          result: "Cientos de usuarios, miles de encuestas CATI, de campo y autoadministradas, y 28 paneles de informes.",
+          role: "Arquitecto, líder del proyecto y del equipo, y desarrollador principal." }
+  }
+];
+/* ===================================================================== */
+
+// Ícones de linha (24×24) usados quando o projeto não tem imagem.
+const ICONS = {
+  chart: '<path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 6-7"/>',
+  cart: '<path d="M3 4h2l2.4 11h10.2l2-8H6.3"/><circle cx="9" cy="19" r="1.3"/><circle cx="17" cy="19" r="1.3"/>',
+  tag: '<path d="M3 11V4h7l10.5 10.5-7 7L3 11z"/><circle cx="7.5" cy="8.5" r="1.2"/>',
+  spark: '<path d="M11 3l1.9 5.6L18.5 10.5l-5.6 1.9L11 18l-1.9-5.6L3.5 10.5l5.6-1.9L11 3z"/><path d="M19 15v5M16.5 17.5h5"/>',
+  book: '<path d="M12 6C10 4.5 7 4 4 4v14c3 0 6 .5 8 2 2-1.500 5-2 8-2V4c-3 0-6 .5-8 2z"/><path d="M12 6v14"/>',
+  search: '<circle cx="11" cy="11" r="7"/><path d="M21 21l-5-5"/><path d="M8 9.500h6M8 12.500h4"/>',
+  pin: '<path d="M12 21s7-6.200 7-11a7 7 0 10-14 0c0 4.800 7 11 7 11z"/><circle cx="12" cy="10" r="2.500"/>',
+  clipboard: '<path d="M9 3h6v3H9z"/><path d="M9 4.500H6V21h12V4.500h-3"/><path d="M9 11l1.500 1.500L13 10M9 16h6"/>'
+};
+
+const T = {
+  pt: {
+    htmlLang: "pt-BR", title: "Arquiteto de software",
+    skip: "Pular para o conteúdo",
+    navWork: "Projetos", navAbout: "Sobre", navContact: "Contato",
+    heroTitle: "Eu transformo ideias em produto.",
+    heroLead: "Sou {name}, arquiteto de software, desenvolvedor e especialista em inteligência artificial. Trato IA como parte do produto: sei onde ela gera valor e como integrá-la aos sistemas que construo.",
+    statement: "Cinco anos construindo software. Da arquitetura aos algoritmos de IA, da primeira linha à entrega.",
+    ctaWork: "Ver os projetos", ctaContact: "Falar comigo",
+    workEyebrow: "Principais projetos", workTitle: "Do problema ao resultado.",
+    workLead: "Em cada um: o que precisava ser resolvido, o que eu construí e o que mudou depois.",
+    project: "Projeto", role: "Meu papel:", viewProject: "Ver projeto",
+    pDesc: "Pendente: o problema e o que você construiu.",
+    pResult: "Pendente: o resultado.",
+    aboutEyebrow: "Sobre", aboutTitle: "Como eu trabalho.",
+    pAbout: "Pendente: conte em poucas linhas quem você é, que tipo de produto gosta de construir e como gosta de trabalhar.",
+    specExp: "Experiência", specExpV: "Full stack sênior, 5 anos de experiência",
+    specStack: "Stack principal", specLoc: "Base", specLangs: "Portfólio em", specLangsV: "Português, inglês e espanhol",
+    pending: "Pendente",
+    contactEyebrow: "Contato", contactTitle: "Vamos conversar?",
+    contactLead: "Tem um projeto, uma oportunidade ou uma ideia para discutir? Me escreva. Respondo por e-mail ou WhatsApp.",
+    btnEmail: "Enviar e-mail", btnWhats: "Chamar no WhatsApp",
+    pEmail: "E-mail pendente", pWhats: "WhatsApp pendente",
+    waText: "Olá, {name}. Vi seu portfólio e queria conversar."
+  },
+  en: {
+    htmlLang: "en", title: "Software architect",
+    skip: "Skip to content",
+    navWork: "Projects", navAbout: "About", navContact: "Contact",
+    heroTitle: "I turn ideas into products.",
+    heroLead: "I'm {name}, a software architect, developer and artificial intelligence specialist. I treat AI as part of the product: I know where it creates value and how to build it into the systems I develop.",
+    statement: "Five years building software. From architecture to AI algorithms, from the first line to delivery.",
+    ctaWork: "See the projects", ctaContact: "Get in touch",
+    workEyebrow: "Main projects", workTitle: "From problem to result.",
+    workLead: "For each one: what needed solving, what I built and what changed afterwards.",
+    project: "Project", role: "My role:", viewProject: "View project",
+    pDesc: "Pending: the problem and what you built.",
+    pResult: "Pending: the result.",
+    aboutEyebrow: "About", aboutTitle: "How I work.",
+    pAbout: "Pending: a few lines on who you are, the kind of product you like to build and how you like to work.",
+    specExp: "Experience", specExpV: "Senior full stack, 5 years of experience",
+    specStack: "Main stack", specLoc: "Based in", specLangs: "Portfolio in", specLangsV: "Portuguese, English and Spanish",
+    pending: "Pending",
+    contactEyebrow: "Contact", contactTitle: "Shall we talk?",
+    contactLead: "Have a project, an opportunity or an idea to discuss? Write to me. I reply by email or WhatsApp.",
+    btnEmail: "Send an email", btnWhats: "Message on WhatsApp",
+    pEmail: "Email pending", pWhats: "WhatsApp pending",
+    waText: "Hi {name}. I saw your portfolio and would like to talk."
+  },
+  es: {
+    htmlLang: "es", title: "Arquitecto de software",
+    skip: "Saltar al contenido",
+    navWork: "Proyectos", navAbout: "Sobre mí", navContact: "Contacto",
+    heroTitle: "Convierto ideas en producto.",
+    heroLead: "Soy {name}, arquitecto de software, desarrollador y especialista en inteligencia artificial. Trato la IA como parte del producto: sé dónde genera valor y cómo integrarla en los sistemas que construyo.",
+    statement: "Cinco años construyendo software. De la arquitectura a los algoritmos de IA, de la primera línea a la entrega.",
+    ctaWork: "Ver los proyectos", ctaContact: "Hablar conmigo",
+    workEyebrow: "Proyectos principales", workTitle: "Del problema al resultado.",
+    workLead: "En cada uno: qué había que resolver, qué construí y qué cambió después.",
+    project: "Proyecto", role: "Mi rol:", viewProject: "Ver proyecto",
+    pDesc: "Pendiente: el problema y lo que construiste.",
+    pResult: "Pendiente: el resultado.",
+    aboutEyebrow: "Sobre mí", aboutTitle: "Cómo trabajo.",
+    pAbout: "Pendiente: cuenta en pocas líneas quién eres, qué tipo de producto te gusta construir y cómo te gusta trabajar.",
+    specExp: "Experiencia", specExpV: "Full stack sénior, 5 años de experiencia",
+    specStack: "Stack principal", specLoc: "Base", specLangs: "Portafolio en", specLangsV: "Portugués, inglés y español",
+    pending: "Pendiente",
+    contactEyebrow: "Contacto", contactTitle: "¿Hablamos?",
+    contactLead: "¿Tienes un proyecto, una oportunidad o una idea para conversar? Escríbeme. Respondo por correo o WhatsApp.",
+    btnEmail: "Enviar correo", btnWhats: "Escribir por WhatsApp",
+    pEmail: "Correo pendiente", pWhats: "WhatsApp pendiente",
+    waText: "Hola, {name}. Vi tu portafolio y me gustaría conversar."
+  }
+};
+
+const LANGS = ["pt", "en", "es"];
+const $ = (s) => document.querySelector(s);
+const el = (tag, cls, text) => {
+  const n = document.createElement(tag);
+  if (cls) n.className = cls;
+  if (text != null) n.textContent = text;
+  return n;
+};
+const fill = (s) => s.replace("{name}", PROFILE.name);
+const safeUrl = (u) => /^(https?:)?\/\//i.test(u) || /^[./\w-]/.test(u) && !/^\w+:/.test(u) ? u : "";
+
+const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const finePointer = matchMedia("(hover: hover) and (pointer: fine)").matches;
+const clamp = (v) => Math.min(1, Math.max(0, v));
+const ROW_DELAY = [0, 90, 0, 80, 140, 0, 90, 0]; // onda por linha da grade, intervalos desiguais
+let firstRender = true;
+
+// Envolve cada palavra numa máscara; o atraso cresce cada vez menos (onda, não metrônomo).
+function split(n) {
+  const words = n.textContent.trim().split(/\s+/);
+  n.textContent = "";
+  words.forEach((w, i) => {
+    const outer = el("span", "w"), inner = el("span", "", w);
+    inner.style.setProperty("--d", Math.round(320 * (1 - Math.pow(0.8, i))));
+    outer.append(inner);
+    n.append(outer, " ");
+  });
+}
+
+// Inclinação que segue o cursor com mola (só mouse; decorativa, interrompível).
+function tilt(card) {
+  if (reduce || !finePointer) return;
+  let tx = 0, ty = 0, x = 0, y = 0, vx = 0, vy = 0, raf = 0;
+  const step = () => {
+    vx = (vx + (tx - x) * 0.1) * 0.74; x += vx;
+    vy = (vy + (ty - y) * 0.1) * 0.74; y += vy;
+    if (!tx && !ty && Math.abs(x) + Math.abs(y) + Math.abs(vx) + Math.abs(vy) < 0.01) {
+      card.style.transform = ""; raf = 0; x = y = vx = vy = 0; return;
+    }
+    card.style.transform = `perspective(1100px) rotateX(${y.toFixed(3)}deg) rotateY(${x.toFixed(3)}deg)`;
+    raf = requestAnimationFrame(step);
+  };
+  card.addEventListener("pointermove", (e) => {
+    const r = card.getBoundingClientRect();
+    tx = ((e.clientX - r.left) / r.width - 0.5) * 3.5;
+    ty = -((e.clientY - r.top) / r.height - 0.5) * 3.5;
+    if (!raf) raf = requestAnimationFrame(step);
+  });
+  card.addEventListener("pointerleave", () => { tx = ty = 0; if (!raf) raf = requestAnimationFrame(step); });
+}
+
+function render(lang) {
+  const t = T[lang];
+  document.documentElement.lang = t.htmlLang;
+  document.title = `${PROFILE.name} — ${t.title}`;
+  $("#brand").textContent = PROFILE.name;
+  document.querySelectorAll("[data-i18n]").forEach((n) => {
+    n.textContent = fill(t[n.dataset.i18n]);
+    if ("split" in n.dataset) split(n);
+  });
+
+  document.querySelectorAll(".lang button").forEach((b) => b.setAttribute("aria-pressed", b.dataset.lang === lang));
+  $(".lang").style.setProperty("--i", LANGS.indexOf(lang));
+
+  // Projects
+  const grid = $("#grid");
+  grid.replaceChildren(...PROJECTS.map((p, i) => {
+    const num = String(i + 1).padStart(2, "0");
+    const cell = el("div", "cell reveal" + (firstRender ? "" : " in"));
+    cell.style.setProperty("--d", ROW_DELAY[i] || 0);
+    const card = el("article", "card");
+    const media = el("div", "media");
+    const img = safeUrl(p.image);
+    if (img) {
+      const im = el("img"); im.src = img; im.alt = ""; im.loading = "lazy";
+      media.append(im);
+    } else {
+      media.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true">${ICONS[p.icon] || ICONS.spark}</svg>`;
+    }
+    const body = el("div", "body");
+    const c = p[lang] || {};
+    const name = (typeof p.name === "string" ? p.name : p.name[lang]) || `${t.project} ${num}`;
+    body.append(el("p", "eyebrow", typeof p.org === "string" ? p.org : p.org[lang]));
+    body.append(el("h3", "", name));
+    if (c.tag) { const ul = el("ul", "tags"); ul.append(el("li", "", c.tag)); body.append(ul); }
+    body.append(el("p", c.desc ? "" : "pending", c.desc || t.pDesc));
+    if (c.result) body.append(el("p", "result", c.result));
+    if (c.role) {
+      const r = el("p", "role"); r.append(el("span", "", t.role + " "), c.role); body.append(r);
+    }
+    const href = safeUrl(p.link);
+    if (href) {
+      const a = el("a", "more", t.viewProject); a.href = href; a.target = "_blank"; a.rel = "noopener";
+      a.setAttribute("aria-label", `${t.viewProject}: ${name}`);
+      body.append(a);
+    }
+    card.append(media, body);
+    cell.append(card);
+    tilt(card);
+    return cell;
+  }));
+
+  // About
+  const paras = PROFILE.about[lang] || [];
+  $("#about-text").replaceChildren(...(paras.length ? paras.map((x) => el("p", "", x)) : [el("p", "pending", t.pAbout)]));
+  const row = (k, v) => {
+    const d = el("div"); d.append(el("dt", "", k), el("dd", v ? "" : "pending", v || t.pending)); return d;
+  };
+  $("#spec").replaceChildren(
+    row(t.specExp, t.specExpV), row(t.specStack, (PROFILE.stackI18n || {})[lang] || PROFILE.stack),
+    ...(PROFILE.location ? [row(t.specLoc, lang === "en" ? PROFILE.location.replace("Brasil", "Brazil") : PROFILE.location)] : []), row(t.specLangs, t.specLangsV)
+  );
+
+  // Contact
+  const actions = $("#contact-actions"), info = $("#contact-info");
+  actions.replaceChildren(); info.replaceChildren();
+  if (PROFILE.email) {
+    const a = el("a", "btn btn-primary", t.btnEmail); a.href = `mailto:${PROFILE.email}`; actions.append(a);
+    info.append(el("span", "", PROFILE.email));
+  } else info.append(el("span", "pending", t.pEmail));
+  if (PROFILE.whatsapp) {
+    const a = el("a", "btn btn-ghost", t.btnWhats);
+    a.href = `https://wa.me/${PROFILE.whatsapp.replace(/\D/g, "")}?text=${encodeURIComponent(fill(t.waText))}`;
+    a.target = "_blank"; a.rel = "noopener"; actions.append(a);
+    info.append(el("span", "", PROFILE.whatsappLabel || `+${PROFILE.whatsapp}`));
+  } else info.append(el("span", "pending", t.pWhats));
+
+  firstRender = false;
+  update();
+  $("#foot").textContent = `© ${new Date().getFullYear()} ${PROFILE.name}`;
+}
+
+function pickLang() {
+  let saved = null;
+  try { saved = localStorage.getItem("lang"); } catch (e) {}
+  if (LANGS.includes(saved)) return saved;
+  const nav = (navigator.language || "pt").slice(0, 2).toLowerCase();
+  return LANGS.includes(nav) ? nav : "pt";
+}
+
+document.documentElement.classList.add("js");
+render(pickLang());
+
+document.querySelectorAll(".lang button").forEach((b) => b.addEventListener("click", () => {
+  try { localStorage.setItem("lang", b.dataset.lang); } catch (e) {}
+  render(b.dataset.lang);
+}));
+
+if ("IntersectionObserver" in window) {
+  const io = new IntersectionObserver((entries) => entries.forEach((e) => {
+    if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); }
+  }), { rootMargin: "0px 0px -8% 0px" });
+  document.querySelectorAll(".reveal:not(.in), .split").forEach((n) => io.observe(n));
+} else {
+  document.querySelectorAll(".reveal, .split").forEach((n) => n.classList.add("in"));
+}
+
+// Tudo que depende da rolagem, em um único quadro por evento.
+var ticking = false;
+function update() {
+  ticking = false;
+  const y = window.scrollY, vh = window.innerHeight;
+  const max = document.documentElement.scrollHeight - vh;
+  $("#progress").style.transform = `scaleX(${max > 0 ? clamp(y / max) : 0})`;
+
+  if (!reduce) {
+    const top = $("#hero-top");
+    const f = clamp((y / top.offsetHeight - 0.35) / 0.6);
+    top.style.opacity = 1 - f;
+    top.style.transform = f ? `scale(${1 - 0.05 * f})` : "";
+    top.style.visibility = f >= 1 ? "hidden" : "";
+  }
+
+  const st = $("#statement"), words = st.querySelectorAll(".w > span");
+  const r = st.getBoundingClientRect();
+  const p = reduce ? 1 : clamp((vh * 0.85 - r.top) / (r.height + vh * 0.4));
+  words.forEach((w, i) => { w.style.opacity = 0.14 + 0.86 * clamp(p * (words.length + 2) - i); });
+}
+addEventListener("scroll", () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } }, { passive: true });
+addEventListener("resize", update);
+update();
+</script>
+</body>
+</html>
